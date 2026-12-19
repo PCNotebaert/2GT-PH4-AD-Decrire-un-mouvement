@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PH4 - Décrire un mouvement</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bleu:#1F4E79;--bleu2:#2E75B6;--bleu3:#D6E4F0;
+  --rouge:#C00000;--vert:#1E6B2E;--orange:#E67E22;--violet:#7D3C98;
+  --turquoise:#148F77;--gris:#F4F4F4;--gris2:#DDDDDD;--noir:#1A1A1A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#ECEFF4;color:var(--noir);font-size:15px;}
+.eleve-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:white;border-bottom:2px solid var(--gris2);padding:10px 20px;}
+.eleve-header h2{font-size:14px;font-weight:700;color:var(--bleu);margin-right:6px;white-space:nowrap;}
+.field{display:flex;align-items:center;gap:5px;font-size:13px;}
+.field label{color:#555;white-space:nowrap;}
+.field input{border:1px solid var(--gris2);border-radius:4px;padding:3px 7px;font-size:13px;width:130px;}
+.field input.short{width:60px;}
+header{background:var(--bleu);color:white;padding:12px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+.header-badge{background:var(--rouge);color:white;font-weight:700;font-size:14px;padding:6px 12px;border-radius:6px;white-space:nowrap;}
+.header-titles h1{font-size:17px;font-weight:700;line-height:1.2;}
+.header-titles p{font-size:12px;opacity:0.75;margin-top:2px;}
+.print-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 20px 4px;}
+.btn-print{background:var(--bleu);color:white;border:none;border-radius:7px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-print:hover{opacity:.88;}
+.toolbox{margin:0 20px 14px;background:white;border:2px solid var(--bleu2);border-radius:10px;overflow:hidden;}
+.toolbox-header{background:var(--bleu2);color:white;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;}
+.toolbox-header:hover{background:var(--bleu);}
+.toolbox-body{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;}
+.toolbox-body.collapsed{display:none;}
+.def-card{background:var(--gris);border-left:4px solid var(--bleu2);border-radius:6px;padding:10px 12px;}
+.def-card h4{color:var(--bleu);font-size:13px;margin-bottom:6px;}
+.def-card p{font-size:13px;line-height:1.7;text-align:left;}
+.def-card .formula{background:white;border:1px solid var(--gris2);border-radius:4px;padding:6px 10px;margin-top:6px;font-size:13px;text-align:center;}
+.tabs-wrapper{margin:0 20px 20px;}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;}
+.tab-btn{background:white;border:2px solid var(--gris2);border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:#666;white-space:nowrap;transition:all .2s;}
+.tab-btn:hover{background:var(--bleu3);color:var(--bleu);}
+.tab-btn.active{background:var(--bleu);color:white;border-color:var(--bleu);}
+.tab-content{background:white;border:2px solid var(--gris2);border-radius:0 8px 8px 8px;padding:20px;display:none;}
+.tab-content.active{display:block;}
+.situation-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;}
+.situation-num{background:var(--rouge);color:white;font-weight:700;font-size:20px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.situation-header h2{font-size:17px;color:var(--bleu);margin-bottom:4px;}
+.situation-header p{font-size:13px;color:#555;line-height:1.5;}
+.canvas-zone{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;}
+canvas{border:2px solid var(--gris2);border-radius:8px;background:#F8FBFF;display:block;}
+.controls{display:flex;flex-direction:column;gap:8px;min-width:200px;}
+.ctrl-section{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+.slider-zone{display:flex;flex-direction:column;gap:4px;margin-top:2px;}
+.slider-zone label{font-size:12px;color:#555;font-weight:600;}
+.slider-zone input[type=range]{width:100%;cursor:pointer;}
+.slider-val{font-size:14px;font-weight:700;color:var(--bleu);text-align:center;background:var(--bleu3);border-radius:4px;padding:3px 8px;margin-top:2px;}
+.info-box{background:var(--bleu3);border:1px solid var(--bleu2);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:4px;line-height:1.6;}
+.info-box strong{color:var(--bleu);display:block;margin-bottom:3px;}
+.piege-box{background:#FFF8E1;border:2px solid #F0C040;border-radius:8px;padding:8px 12px;font-size:12px;margin-top:6px;line-height:1.5;}
+.piege-box strong{color:#8B6000;}
+.result-box{background:#F0F4FF;border:1px solid var(--bleu2);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:6px;line-height:1.9;}
+.result-box strong{color:var(--bleu);display:block;margin-bottom:3px;}
+.result-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dde;padding:2px 0;}
+.result-row:last-child{border-bottom:none;}
+.result-label{color:#444;}
+.result-val{font-weight:700;color:var(--bleu);}
+.result-val.accent{color:var(--rouge);}
+.questions{margin-top:16px;border-top:2px solid var(--bleu3);padding-top:14px;}
+.q-title{font-size:12px;font-weight:700;color:var(--bleu);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+.question{background:var(--gris);border-left:4px solid var(--bleu2);border-radius:0 6px 6px 0;padding:9px 12px;margin-bottom:8px;}
+.code{display:inline-block;color:white;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;margin-right:5px;}
+.code-app{background:#1F4E79;}.code-rea{background:#1E6B2E;}.code-val{background:#7D3C98;}
+.question p{font-size:13px;line-height:1.6;margin-bottom:6px;}
+textarea{width:100%;border:1.5px solid var(--gris2);border-radius:4px;padding:6px 8px;font-size:13px;font-family:inherit;resize:vertical;min-height:52px;background:#FAFAFA;}
+textarea:focus{outline:none;border-color:var(--bleu2);}
+.nav-bottom{display:flex;justify-content:flex-end;margin-top:14px;gap:8px;}
+.btn-nav{background:var(--bleu);color:white;border:none;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;}
+.btn-nav:hover{background:var(--bleu2);}
+.perio-grid{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin:10px 0;font-size:10px;}
+.perio-cell{border:1.5px solid #bbb;border-radius:3px;padding:3px 2px;text-align:center;cursor:pointer;background:#f5f5f5;transition:all .15s;min-width:0;}
+.perio-cell:hover{border-color:var(--bleu2);background:var(--bleu3);}
+.perio-cell.selected{border-color:var(--bleu);background:var(--bleu);color:white;}
+.perio-cell.gaz-noble{background:#FFF3CD;border-color:#F0C040;}
+.perio-cell.alcalin{background:#D6EAF8;border-color:#2E75B6;}
+.perio-cell.halogene{background:#D5F5E3;border-color:#1E6B2E;}
+.perio-cell.selected.gaz-noble,.perio-cell.selected.alcalin,.perio-cell.selected.halogene{background:var(--bleu);color:white;}
+.perio-z{font-size:8px;color:#888;display:block;line-height:1;}
+.perio-sym{font-size:13px;font-weight:700;display:block;line-height:1.3;}
+.perio-nom{font-size:7.5px;color:#555;display:block;overflow:hidden;white-space:nowrap;}
+.perio-empty{background:transparent;border:none;cursor:default;}
+.perio-legend{display:flex;gap:10px;font-size:11px;margin-top:4px;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:4px;}
+.leg-swatch{width:14px;height:14px;border-radius:3px;border:1px solid #aaa;}
+.ion-select-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.ion-select-btn{border:2px solid var(--gris2);border-radius:6px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;background:white;transition:all .15s;}
+.ion-select-btn:hover{border-color:var(--bleu2);}
+.ion-select-btn.active{border-color:var(--bleu);background:var(--bleu);color:white;}
+@media print{
+  @page{margin:0.7cm;}
+  body{background:white;font-size:10pt;}
+  .btn,.btn-print,.print-bar,.tab-btn,.btn-nav,.controls,.toolbox{display:none!important;}
+  .tabs{display:none!important;}
+  canvas,.canvas-zone{display:none!important;}
+  .tab-content{display:block!important;border:1px solid #ccc;page-break-inside:unset;margin-bottom:10pt;padding:8px;}
+  .situation-header{margin-bottom:6px;}
+  .question{page-break-inside:avoid;padding:5px 8px;margin-bottom:5px;}
+  textarea{border:1px solid #bbb;min-height:28pt;background:white;}
+  .data-box,.piege-box,.info-box,.result-box{display:none!important;}
+  .header-badge{background:#C00000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .eleve-header{margin:0 0 6px 0;padding:8px 12px;}
+  header{padding:8px 14px;}
+  .tabs-wrapper{margin:0;}
+}
+
+.scen-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.scen-btn{border:2px solid var(--gris2);border-radius:6px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;background:white;transition:all .15s;}
+.scen-btn:hover{border-color:var(--bleu2);}
+.scen-btn.active{border-color:var(--bleu);background:var(--bleu);color:white;}
+.chk{font-size:12px;color:#333;display:flex;align-items:center;gap:6px;cursor:pointer;}
+.btn-act{background:var(--rouge);color:white;border:none;border-radius:6px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-act.sec{background:#666;}
+.btn-act:hover{opacity:.88;}
+.sel-row{display:flex;flex-direction:column;gap:3px;font-size:12px;margin-top:4px;}
+.sel-row select{font-size:12px;padding:3px 5px;border:1.5px solid var(--gris2);border-radius:4px;}
+.fb{font-size:12px;margin-top:6px;line-height:1.6;}
+.fb .ok{color:var(--vert);font-weight:700;}
+.fb .ko{color:var(--rouge);font-weight:700;}
+.mot{background:white;border:1px solid var(--bleu2);border-radius:4px;padding:2px 8px;font-weight:700;}
+.trou{border:none;border-bottom:2px solid var(--bleu2);font-size:13px;padding:0 4px;}
+.bil td,.bil th{padding:5px 8px;border:1px solid #ccc;}
+.bil th{background:var(--bleu);color:white;border-color:#888;}
+.bil input{width:100%;border:none;font-size:12px;}
+
+.canvas-zone{flex-wrap:nowrap;}
+.canvas-zone>canvas,.canvas-zone>div:first-child{flex:0 0 auto;}
+.controls{flex:1 1 320px;min-width:280px;max-width:420px;}
+@media (max-width:1050px){.canvas-zone{flex-wrap:wrap;}.controls{max-width:none;}}
+</style>
+</head>
+<body>
+
+<!-- ═══ BANDEAU ÉLÈVE ═══ -->
+<div class="eleve-header">
+  <h2>PH4 - Décrire un mouvement &nbsp;|&nbsp; 2<sup>nde</sup></h2>
+  <div class="field"><label>Nom :</label><input type="text" placeholder="………………………………"></div>
+  <div class="field"><label>Prénom :</label><input type="text" placeholder="………………………………"></div>
+  <div class="field"><label>Classe :</label><input type="text" placeholder="2nde …" class="short"></div>
+  <div class="field"><label>Date :</label><input type="text" placeholder="…/…/……" class="short"></div>
+  <div class="field"><label>Groupe :</label><input type="text" placeholder="……" class="short"></div>
+  <div class="field"><label>Note :</label><input type="text" placeholder="… / 20" class="short"></div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="header-badge">PH4</div>
+  <div class="header-titles">
+    <h1>🛴 Décrire un mouvement</h1>
+    <p>PH4 - Référentiel, trajectoire et vecteur vitesse - 2nde</p>
+  </div>
+</header>
+
+<!-- ═══ BARRE ACTIONS ═══ -->
+<div class="print-bar">
+  <button class="btn-print" onclick="window.print()">🖨️ Imprimer / Exporter PDF</button>
+  <button class="btn-print" style="background:var(--vert)" onclick="sauvegarder()">💾 Sauvegarder</button>
+  <button class="btn-print" style="background:var(--orange)" onclick="charger()">📂 Charger</button>
+  <span id="save-status" style="font-size:12px;color:#555;align-self:center;"></span>
+</div>
+
+<!-- ═══ BOÎTE À OUTILS ═══ -->
+<div class="toolbox">
+  <div class="toolbox-header" onclick="toggleToolbox()">🧰 Boîte à outils - Notions essentielles <span id="toolbox-arrow">▼</span></div>
+  <div class="toolbox-body" id="toolbox-body">
+    <div class="def-card">
+      <h4>📌 Système et référentiel</h4>
+      <p>Le <strong>système</strong> est l'objet dont on étudie le mouvement. Le <strong>référentiel</strong> est l'objet de référence, considéré comme fixe, muni d'une horloge, par rapport auquel on décrit le mouvement. Le mouvement est <strong>relatif</strong> : sa description dépend du référentiel.</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Modèle du point matériel</h4>
+      <p>On modélise le système par un point \(M\) (son centre de masse). On perd alors les informations sur sa forme, ses déformations et ses rotations.</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Trajectoire</h4>
+      <p>Ensemble des positions successives du point \(M\) au cours du temps.</p>
+      <p>• La trajectoire est une <strong>droite</strong>, alors le mouvement est <strong>rectiligne</strong>.<br>
+      • La trajectoire est un <strong>cercle</strong>, alors le mouvement est <strong>circulaire</strong>.<br>
+      • La trajectoire est une <strong>courbe quelconque</strong>, alors le mouvement est <strong>curviligne</strong>.</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Vecteur vitesse au point \(M_i\)</h4>
+      <p>Points enregistrés à intervalles de temps réguliers \(\Delta t\) :</p>
+      <div class="formula">\(\vec{v}_i = \dfrac{\overrightarrow{M_{i-1}M_{i+1}}}{2\cdot\Delta t}\)</div>
+      <div class="formula">\(v_i = \dfrac{M_{i-1}M_{i+1}}{2\cdot\Delta t}\)</div>
+      <p style="margin-top:6px;">Direction : la droite \((M_{i-1}M_{i+1})\) · sens : celui du mouvement · valeur en \(\text{m}\cdot\text{s}^{-1}\).</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Variation du vecteur vitesse</h4>
+      <p>Direction constante : mouvement <strong>rectiligne</strong>. Direction qui varie : <strong>circulaire</strong> ou <strong>curviligne</strong>.<br>
+      Valeur qui augmente : <strong>accéléré</strong> · qui diminue : <strong>décéléré</strong> · constante : <strong>uniforme</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ONGLETS ═══ -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab(0)">1 - Référentiel</button>
+    <button class="tab-btn" onclick="showTab(1)">2 - Trajectoire et point matériel</button>
+    <button class="tab-btn" onclick="showTab(2)">3 - Types de mouvements</button>
+    <button class="tab-btn" onclick="showTab(3)">4 - Vecteur vitesse</button>
+    <button class="tab-btn" onclick="showTab(4)">5 - Variation du vecteur vitesse</button>
+    <button class="tab-btn" onclick="showTab(5)">6 - Bilan</button>
+  </div>
+
+  <!-- ══ ONGLET 1 - Référentiel ══ -->
+  <div class="tab-content active" id="tab-0">
+    <div class="situation-header">
+      <div class="situation-num">1</div>
+      <div>
+        <h2>Un même mouvement, plusieurs descriptions : le référentiel</h2>
+        <p>Choisis une situation puis un référentiel, et clique sur «&nbsp;Animer&nbsp;». La caméra est fixée sur l'objet de référence. Les points rouges sont les positions successives du système.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c0" width="640" height="330"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Situation</div>
+        <div class="scen-row" id="scen0"></div>
+        <div class="ctrl-section">Référentiel d'étude</div>
+        <div class="scen-row" id="ref0"></div>
+        <label class="chk"><input type="checkbox" id="chk0-trail" checked onchange="drawRefEx()"> Afficher les positions successives du système</label>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-act" onclick="animRef()">▶ Animer</button>
+          <button class="btn-act sec" onclick="resetRefEx()">↺</button>
+        </div>
+        <div class="result-box">
+          <strong>Données</strong>
+          <div class="result-row"><span class="result-label">Système</span><span class="result-val" id="r0-sys">-</span></div>
+          <div class="result-row"><span class="result-label">Référentiel</span><span class="result-val" id="r0-ref">-</span></div>
+          <div class="result-row"><span class="result-label">Objet de référence (fixe)</span><span class="result-val accent" id="r0-obj">-</span></div>
+        </div>
+        <div class="info-box" id="r0-note"></div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Situation «&nbsp;TGV et quai&nbsp;» : le voyageur assis est-il en mouvement ? Réponds dans le référentiel terrestre, puis dans le référentiel lié au train.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Toujours dans le référentiel lié au train, comment se déplace la personne qui attend sur le quai ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q3.</b> Situation «&nbsp;Valve de vélo&nbsp;» : décris la trajectoire de la valve dans le référentiel lié au cadre du vélo, puis dans le référentiel terrestre.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q4.</b> Situation «&nbsp;La Lune&nbsp;» : décris la trajectoire de la Lune dans le référentiel géocentrique, puis dans le référentiel héliocentrique. Lequel est le plus simple pour étudier le mouvement de la Lune ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q5.</b> Explique pourquoi on dit que le mouvement est relatif. Indique quel référentiel choisir pour étudier le mouvement d'une voiture, d'un satellite autour de la Terre et de Mars autour du Soleil.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom"><button class="btn-nav" onclick="showTab(1)">Situation suivante →</button></div>
+  </div>
+
+  <!-- ══ ONGLET 2 - Trajectoire et point matériel ══ -->
+  <div class="tab-content" id="tab-1">
+    <div class="situation-header">
+      <div class="situation-num">2</div>
+      <div>
+        <h2>Trajectoire et modèle du point matériel</h2>
+        <p>Choisis une situation filmée dans le référentiel terrestre. Les positions sont enregistrées à intervalles de temps réguliers \(\Delta t\). Observe la forme de la trajectoire et l'espacement des points.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c1" width="640" height="340"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Situation</div>
+        <div class="scen-row" id="scen1"></div>
+        <label class="chk"><input type="checkbox" id="chk1-obj" checked onchange="drawTraj()"> Afficher l'objet réel</label>
+        <label class="chk"><input type="checkbox" id="chk1-pt" checked onchange="drawTraj()"> Afficher le point modèle \(M\)</label>
+        <label class="chk"><input type="checkbox" id="chk1-line" onchange="drawTraj()"> Tracer la trajectoire</label>
+        <div style="display:flex;gap:6px;"><button class="btn-act" onclick="animTraj()">▶ Animer</button></div>
+        <div class="result-box">
+          <strong>Données</strong>
+          <div class="result-row"><span class="result-label">Système</span><span class="result-val" id="r1-sys">-</span></div>
+          <div class="result-row"><span class="result-label">Référentiel</span><span class="result-val">terrestre</span></div>
+          <div class="result-row"><span class="result-label">Nombre de positions</span><span class="result-val" id="r1-n">-</span></div>
+          <div class="result-row"><span class="result-label">Intervalle \(\Delta t\)</span><span class="result-val" id="r1-dt">-</span></div>
+        </div>
+        <div class="piege-box"><strong>⚠️ Méthode</strong><br>Points régulièrement espacés : valeur de la vitesse constante. Points de plus en plus espacés : elle augmente. De plus en plus serrés : elle diminue.</div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Situation «&nbsp;Voiture à vitesse constante&nbsp;» : quelle est la forme de la trajectoire ? Comment évolue l'écart entre deux positions successives ? Nomme ce mouvement.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Compare les situations «&nbsp;Voiture qui démarre&nbsp;» et «&nbsp;Voiture qui freine&nbsp;». Nomme chacun des deux mouvements en justifiant à partir de l'espacement des points.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q3.</b> Situation «&nbsp;Nacelle de manège&nbsp;» : quelle est la forme de la trajectoire ? La valeur de la vitesse varie-t-elle ? Nomme ce mouvement.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q4.</b> Situation «&nbsp;Massue de jongleur&nbsp;» : décoche «&nbsp;Afficher l'objet réel&nbsp;». Quelle information perd-on en modélisant la massue par un point ? Quelle information conserve-t-on ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q5.</b> Explique pourquoi on peut modéliser une voiture par un point pour décrire le trajet Lille - Paris, mais pas pour étudier un créneau sur une place de parking.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(0)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(2)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 3 - Types de mouvements ══ -->
+  <div class="tab-content" id="tab-2">
+    <div class="situation-header">
+      <div class="situation-num">3</div>
+      <div>
+        <h2>Les types de mouvements</h2>
+        <p>Un mouvement se décrit par la forme de sa trajectoire (rectiligne, circulaire, curviligne) et par l'évolution de la valeur de sa vitesse (uniforme, accéléré, décéléré). Explore les combinaisons, puis entraîne-toi avec les mouvements mystères.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c2t" width="640" height="340"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Explorer - forme de la trajectoire</div>
+        <div class="scen-row" id="ty-shape"></div>
+        <div class="ctrl-section">Explorer - valeur de la vitesse</div>
+        <div class="scen-row" id="ty-law"></div>
+        <label class="chk"><input type="checkbox" id="chkT-line" onchange="drawTypes()"> Tracer la trajectoire</label>
+        <button class="btn-act" onclick="animTypes('explore')">▶ Animer</button>
+        <div class="ctrl-section" style="margin-top:10px;">🔎 Mouvement mystère</div>
+        <button class="btn-act" style="background:var(--violet);" onclick="mystere()">🎲 Nouveau mouvement mystère</button>
+        <div class="sel-row"><label>Trajectoire</label>
+          <select id="selT-traj"><option value="">-- choisir --</option><option value="rect">rectiligne</option><option value="circ">circulaire</option><option value="curv">curviligne</option></select></div>
+        <div class="sel-row"><label>Valeur de la vitesse</label>
+          <select id="selT-vit"><option value="">-- choisir --</option><option value="unif">uniforme</option><option value="acc">accéléré</option><option value="dec">décéléré</option></select></div>
+        <button class="btn-act" style="margin-top:6px;" onclick="verifierT()">✔ Vérifier</button>
+        <div class="fb" id="fbT"></div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Compare les chronophotographies d'un mouvement rectiligne uniforme, rectiligne accéléré et rectiligne décéléré. Qu'est-ce qui permet de les distinguer ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Anime un mouvement circulaire décéléré, puis un mouvement curviligne accéléré. Décris chacun d'eux en une phrase.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Identifie au moins 6 mouvements mystères. Note ton score et les erreurs que tu as commises.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Donne un exemple de la vie courante pour chacun de ces mouvements : rectiligne uniforme, circulaire uniforme, rectiligne décéléré, curviligne.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(1)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(3)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 4 - Vecteur vitesse ══ -->
+  <div class="tab-content" id="tab-3">
+    <div class="situation-header">
+      <div class="situation-num">4</div>
+      <div>
+        <h2>Calculer et tracer un vecteur vitesse</h2>
+        <p>Le bouchon, lâché sans vitesse, tombe en ligne droite dans la glycérine. Sur le quadrillage, un carreau mesure \(1\ \text{cm}\) sur le schéma. Choisis le point \(M_i\), mesure \(M_{i-1}M_{i+1}\), calcule \(v_i\) puis vérifie avec les cases à cocher.</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <canvas id="c2" width="640" height="420"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Situation</div>
+        <div class="scen-row">
+          <button class="scen-btn active" id="s2-bouchon">Bouchon dans la glycérine (TP10)</button>
+        </div>
+        <div class="info-box" id="s2-data"></div>
+        <div class="slider-zone">
+          <label>Point étudié</label>
+          <input type="range" min="1" max="12" value="3" id="slider-i" oninput="onSliderI(this.value)">
+          <div class="slider-val" id="i-val">M₃</div>
+        </div>
+        <label class="chk"><input type="checkbox" id="chk2-dep" onchange="drawVit()"> Vecteur déplacement \(\overrightarrow{M_{i-1}M_{i+1}}\)</label>
+        <label class="chk"><input type="checkbox" id="chk2-vit" onchange="drawVit()"> Vecteur vitesse \(\vec{v}_i\)</label>
+        <label class="chk"><input type="checkbox" id="chk2-calc" onchange="drawVit()"> Afficher les calculs</label>
+        <label class="chk"><input type="checkbox" id="chk2-all" onchange="drawVit()"> Afficher tous les vecteurs vitesse</label>
+        <div class="result-box" id="r2-box"></div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Situation «&nbsp;Bouchon&nbsp;», point \(M_3\) : mesure la longueur \(M_2M_4\) sur le schéma à l'aide du quadrillage, puis convertis-la en distance réelle grâce à l'échelle.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q2.</b> Calcule la valeur \(v_3\) de la vitesse du bouchon au point \(M_3\). Écris la formule littérale, puis l'application numérique. Vérifie avec «&nbsp;Afficher les calculs&nbsp;».</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Avec l'échelle des vitesses indiquée, calcule la longueur de la flèche représentant \(\vec{v}_3\). Donne la direction et le sens de ce vecteur, puis vérifie en cochant «&nbsp;Vecteur vitesse&nbsp;».</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q4.</b> Coche «&nbsp;Afficher tous les vecteurs vitesse&nbsp;». Comment évoluent la direction, le sens et la valeur du vecteur vitesse au cours de la chute ? Déduis-en la nature du mouvement du bouchon.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q5.</b> La méthode utilisée donne une vitesse moyenne entre \(M_{i-1}\) et \(M_{i+1}\). Pourquoi est-elle une bonne approximation de la vitesse au point \(M_i\) quand \(\Delta t\) est petit ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(2)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(4)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 5 - Variation du vecteur vitesse ══ -->
+  <div class="tab-content" id="tab-4">
+    <div class="situation-header">
+      <div class="situation-num">5</div>
+      <div>
+        <h2>Exploiter la variation du vecteur vitesse</h2>
+        <p>Pour chaque situation, observe les vecteurs vitesse (direction, sens, valeur), choisis tes réponses dans les menus puis clique sur «&nbsp;Vérifier&nbsp;».</p>
+      </div>
+    </div>
+    <div class="canvas-zone">
+      <div>
+        <canvas id="c3" width="640" height="330"></canvas>
+        <canvas id="c3g" width="640" height="170" style="margin-top:8px;"></canvas>
+      </div>
+      <div class="controls">
+        <div class="ctrl-section">Situation</div>
+        <div class="scen-row" id="scen3"></div>
+        <label class="chk"><input type="checkbox" id="chk3-g" checked onchange="drawVar()"> Graphique de la valeur de la vitesse</label>
+        <div class="sel-row"><label>Direction du vecteur vitesse</label>
+          <select id="sel-dir"><option value="">-- choisir --</option><option value="cst">constante</option><option value="var">variable</option></select></div>
+        <div class="sel-row"><label>Valeur de la vitesse</label>
+          <select id="sel-val"><option value="">-- choisir --</option><option value="aug">augmente</option><option value="dim">diminue</option><option value="cst">constante</option><option value="augcst">augmente puis devient constante</option><option value="dimaug">diminue puis augmente</option></select></div>
+        <div class="sel-row"><label>Nature du mouvement</label>
+          <select id="sel-nat"><option value="">-- choisir --</option><option value="ru">rectiligne uniforme</option><option value="ra">rectiligne accéléré</option><option value="rd">rectiligne décéléré</option><option value="rau">rectiligne accéléré puis uniforme</option><option value="cu">circulaire uniforme</option><option value="cv">curviligne</option></select></div>
+        <button class="btn-act" style="margin-top:6px;" onclick="verifier()">✔ Vérifier</button>
+        <div class="fb" id="fb3"></div>
+      </div>
+    </div>
+    <div class="questions">
+      <div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Situations a, b et c : qu'ont en commun les vecteurs vitesse ? Qu'est-ce qui les distingue d'une situation à l'autre ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Situation «&nbsp;Manège&nbsp;» : la valeur de la vitesse est constante. Le vecteur vitesse est-il pour autant constant ? Justifie.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Situation «&nbsp;Bouchon dans la glycérine&nbsp;» : identifie les deux phases du mouvement. En quoi cette expérience modélise-t-elle la chute d'un parachutiste dont la vitesse «&nbsp;se stabilise aux alentours de \(50\ \text{m}\cdot\text{s}^{-1}\)&nbsp;» ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q4.</b> Situation «&nbsp;Ballon lancé&nbsp;» : décris l'évolution de la direction et de la valeur du vecteur vitesse. Où la valeur de la vitesse est-elle la plus faible ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q5.</b> Formule une règle générale : comment reconnaît-on, à partir des vecteurs vitesse, un mouvement rectiligne ? un mouvement uniforme ?</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(3)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(5)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 6 - Bilan ══ -->
+  <div class="tab-content" id="tab-5">
+    <div class="situation-header">
+      <div class="situation-num">6</div>
+      <div>
+        <h2>Bilan - Décrire un mouvement</h2>
+        <p>Complète le tableau récapitulatif et le texte à trous sans utiliser les outils interactifs.</p>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div class="q-title">📊 Tableau récapitulatif</div>
+      <div style="overflow-x:auto;">
+        <table class="bil" style="width:100%;border-collapse:collapse;font-size:12px;">
+          <tr><th>Situation</th><th>Référentiel</th><th>Trajectoire</th><th>Valeur de la vitesse</th><th>Nature du mouvement</th></tr>
+          <tr><td style="font-weight:700;">Voyageur assis dans un TGV</td><td>terrestre (quai)</td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td></tr>
+          <tr style="background:#fafafa;"><td style="font-weight:700;">Voyageur assis dans un TGV</td><td>lié au train</td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td></tr>
+          <tr><td style="font-weight:700;">Valve d’une roue de vélo</td><td>lié au cadre du vélo</td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td></tr>
+          <tr style="background:#fafafa;"><td style="font-weight:700;">Nacelle de manège</td><td>terrestre</td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td></tr>
+          <tr><td style="font-weight:700;">Parachutiste, après la stabilisation de sa vitesse</td><td>terrestre</td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td><td><input type="text" placeholder="…"></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div style="background:#F8F8FF;border:2px solid var(--bleu2);border-radius:8px;padding:14px 16px;margin-bottom:14px;">
+      <div class="q-title" style="margin-top:0;">✏️ Texte à trous - Complète avec les mots suivants</div>
+      <div style="background:var(--bleu3);border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;">
+        <span class="mot">référentiel</span><span class="mot">relatif</span><span class="mot">point matériel</span><span class="mot">trajectoire</span><span class="mot">rectiligne</span><span class="mot">circulaire</span><span class="mot">direction</span><span class="mot">valeur</span><span class="mot">uniforme</span><span class="mot">accéléré</span>
+      </div>
+      <div style="font-size:13px;line-height:2.4;">
+        <p>Pour décrire le mouvement d'un système, on choisit un <input type="text" class="trou" style="width:120px;" placeholder="…………………">. La description du mouvement dépend de ce choix : on dit que le mouvement est <input type="text" class="trou" style="width:90px;" placeholder="…………">.</p>
+        <p style="margin-top:6px;">On modélise souvent le système par un <input type="text" class="trou" style="width:130px;" placeholder="……………………">. L'ensemble de ses positions successives est sa <input type="text" class="trou" style="width:110px;" placeholder="…………………">. Si c'est une droite, le mouvement est <input type="text" class="trou" style="width:100px;" placeholder="…………………"> ; si c'est un cercle, il est <input type="text" class="trou" style="width:100px;" placeholder="…………………">.</p>
+        <p style="margin-top:6px;">Le vecteur vitesse est caractérisé par sa <input type="text" class="trou" style="width:90px;" placeholder="…………">, son sens et sa <input type="text" class="trou" style="width:80px;" placeholder="………">. Si la valeur de la vitesse reste constante, le mouvement est <input type="text" class="trou" style="width:90px;" placeholder="…………"> ; si elle augmente, il est <input type="text" class="trou" style="width:90px;" placeholder="…………">.</p>
+      </div>
+    </div>
+
+    <div class="questions">
+      <div class="q-title">📋 Questions de bilan</div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q1.</b> Un voyageur assis dans un TGV affirme : «&nbsp;Je suis immobile.&nbsp;» Une personne sur le quai affirme : «&nbsp;Il se déplace à \(300\ \text{km}\cdot\text{h}^{-1}\).&nbsp;» Qui a raison ? Rédige une réponse argumentée en utilisant le mot «&nbsp;référentiel&nbsp;».</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q2.</b> Sur une chronophotographie, un point est enregistré toutes les \(2\ \text{s}\) et \(1\ \text{cm}\) sur le schéma représente \(45\ \text{m}\). On mesure \(M_1M_3 = 2{,}0\ \text{cm}\). Calcule la valeur \(v_2\) de la vitesse au point \(M_2\).</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q3.</b> Un satellite géostationnaire reste toujours au-dessus du même point de l'équateur. Décris son mouvement dans le référentiel terrestre, puis dans le référentiel géocentrique.</p>
+        <textarea placeholder="Réponse..."></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(4)">← Précédente</button>
+    </div>
+  </div>
+
+</div><!-- fin tabs-wrapper -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  OUTILS
+// ═══════════════════════════════════════════════════════════════
+const fr=(x,d)=>x.toFixed(d).replace('.',',').replace('-0,'+'0'.repeat(d),'0,'+'0'.repeat(d));
+const fm=(x,d)=>fr(x,d).replace(',','{,}');
+const SUB='₀₁₂₃₄₅₆₇₈₉';
+const sub=n=>String(n).split('').map(c=>SUB[+c]).join('');
+function arrow(ctx,x1,y1,x2,y2,col,w){
+  const L=Math.hypot(x2-x1,y2-y1); if(L<1)return;
+  const a=Math.atan2(y2-y1,x2-x1),h=Math.min(10,L*0.45);
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w||2.5;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-h*0.6*Math.cos(a),y2-h*0.6*Math.sin(a));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*Math.cos(a-0.4),y2-h*Math.sin(a-0.4));
+  ctx.lineTo(x2-h*Math.cos(a+0.4),y2-h*Math.sin(a+0.4));ctx.closePath();ctx.fill();
+}
+// lettre surmontée d'une flèche, avec indice
+function vecLabel(ctx,x,y,letter,idx,col){
+  ctx.fillStyle=col;ctx.font='italic bold 15px Georgia,serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText(letter,x,y);
+  const w=ctx.measureText(letter).width;
+  ctx.font='11px Arial';ctx.fillText(idx,x+w+1,y+4);
+  arrow(ctx,x-1,y-14,x+w+3,y-14,col,1.3);
+}
+function dot(ctx,x,y,r,col,fill){
+  ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+  if(fill===false){ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.stroke();}else{ctx.fillStyle=col;ctx.fill();}
+}
+function cross(ctx,x,y,col){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x+4,y-4);ctx.lineTo(x-4,y+4);ctx.stroke();}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 1 - RÉFÉRENTIEL (TGV, vélo, Lune)
+// ═══════════════════════════════════════════════════════════════
+function person(ctx,x,y,s,col){ // pieds en (x,y), hauteur ~ s px
+  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-s*0.15,y);ctx.lineTo(x,y-s*0.45);ctx.lineTo(x+s*0.15,y);ctx.moveTo(x,y-s*0.45);ctx.lineTo(x,y-s*0.8);
+  ctx.moveTo(x-s*0.2,y-s*0.55);ctx.lineTo(x,y-s*0.72);ctx.lineTo(x+s*0.2,y-s*0.55);ctx.stroke();ctx.lineCap='butt';
+  dot(ctx,x,y-s*0.92,s*0.12,col);}
+const VB=1.6,RB=0.33,WB=VB/RB;
+const LA=d=>Math.PI/18+2*Math.PI*d/365, LB=d=>2*Math.PI*d/27.3, RE=250, RL=10;
+const EARTH=d=>({x:RE*Math.cos(LA(d)),y:RE*Math.sin(LA(d))});
+const SCR0={
+  tgv:{nom:'TGV et quai',sys:'voyageur assis',dur:3,dt:0.15,
+    note:'<strong>À observer</strong>Le voyageur (en rouge) lit, assis dans le train. Une personne attend sur le quai.',
+    refs:[{nom:'Terrestre (quai)',obj:'le quai',scale:12,ax:20,ay:240,O:t=>({x:0,y:0})},
+          {nom:'Lié au train',obj:'le train',scale:12,ax:40,ay:240,O:t=>({x:8*t,y:0})}],
+    P:t=>({x:8*t+18,y:1.5}),
+    draw(ctx,t,S){
+      const g=S(-100,0),g2=S(200,0);ctx.fillStyle='#BFBFBF';ctx.fillRect(g.x,g.y,g2.x-g.x,30);
+      ctx.fillStyle='#8a8a8a';ctx.fillRect(g.x,g.y+30,g2.x-g.x,60);
+      for(let m=-100;m<=200;m+=6){const a=S(m,0);if(a.x<-20||a.x>660)continue;ctx.fillStyle='#555';ctx.fillRect(a.x-2,a.y-110,4,110);dot(ctx,a.x,a.y-112,6,'#F4D03F');}
+      const x0=8*t,a=S(x0,0.4),b=S(x0+25,3.8);
+      ctx.fillStyle='#E8EEF6';ctx.fillRect(a.x,b.y,b.x-a.x,a.y-b.y);ctx.strokeStyle='#1F4E79';ctx.lineWidth=2;ctx.strokeRect(a.x,b.y,b.x-a.x,a.y-b.y);
+      ctx.fillStyle='#1F4E79';ctx.fillRect(a.x,a.y-12,b.x-a.x,8);
+      for(let w=1;w<25;w+=3){const p=S(x0+w,2.4),q=S(x0+w+1.8,3.3);ctx.fillStyle='#AED6F1';ctx.fillRect(p.x,q.y,q.x-p.x,p.y-q.y);}
+      [3,6,19,22].forEach(w=>{const p=S(x0+w,0.35);dot(ctx,p.x,p.y,6,'#222');});
+      const v=S(x0+18,0.9);person(ctx,v.x,v.y,36,'#C00000');
+      const q=S(34,0);person(ctx,q.x,q.y,40,'#1A1A1A');
+    }},
+  velo:{nom:'Valve de vélo',sys:'valve de la roue',dur:2*2*Math.PI*RB/VB,dt:0.05,
+    note:'<strong>À observer</strong>La valve (point rouge) est fixée sur la jante de la roue. Le vélo roule en ligne droite à vitesse constante.',
+    refs:[{nom:'Terrestre (route)',obj:'la route',scale:110,ax:40,ay:290,O:t=>({x:0,y:0})},
+          {nom:'Lié au cadre du vélo',obj:'le cadre du vélo',scale:110,ax:236,ay:290,O:t=>({x:VB*t,y:0})}],
+    P:t=>{const c={x:0.4+VB*t,y:RB},th=WB*t;return {x:c.x-RB*Math.sin(th),y:c.y-RB*Math.cos(th)};},
+    draw(ctx,t,S){
+      const g=S(-20,0),g2=S(40,0);ctx.fillStyle='#CFE3C4';ctx.fillRect(g.x,g.y,g2.x-g.x,40);
+      ctx.strokeStyle='#6B8E5A';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(g2.x,g2.y);ctx.stroke();
+      for(let m=-10;m<=30;m+=0.5){const a=S(m,0);if(a.x<-10||a.x>650)continue;ctx.fillStyle='#6B8E5A';ctx.fillRect(a.x-1,a.y,2,8);}
+      const c=S(0.4+VB*t,RB),r=RB*110,th=WB*t;
+      ctx.strokeStyle='#333';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.x,c.y,r,0,2*Math.PI);ctx.stroke();
+      ctx.lineWidth=1;for(let k=0;k<8;k++){const a=th+k*Math.PI/4;ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.x+r*Math.cos(a),c.y+r*Math.sin(a));ctx.stroke();}
+      ctx.strokeStyle='#1E6B2E';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.x+70,c.y-70);ctx.lineTo(c.x+150,c.y-70);ctx.moveTo(c.x+60,c.y-85);ctx.lineTo(c.x+80,c.y-85);ctx.stroke();
+      const p=SCR0.velo.P(t),ps=S(p.x,p.y);dot(ctx,ps.x,ps.y,6,'#C00000');
+    }},
+  lune:{nom:'La Lune',sys:'la Lune',dur:90,dt:1.5,
+    note:'<strong>Attention</strong>Les tailles et les distances ne sont pas à l\u2019échelle. L\u2019animation dure 90 jours.',
+    refs:[{nom:'Héliocentrique',obj:'le centre du Soleil',scale:1,ax:60,ay:310,O:t=>({x:0,y:0})},
+          {nom:'Géocentrique',obj:'le centre de la Terre',scale:7,ax:320,ay:170,O:t=>EARTH(t)}],
+    P:t=>{const e=EARTH(t);return {x:e.x+RL*Math.cos(LB(t)),y:e.y+RL*Math.sin(LB(t))};},
+    draw(ctx,t,S,ri){
+      ctx.fillStyle='#0B1D33';ctx.fillRect(0,0,640,330);
+      const sun=S(0,0);
+      if(ri===0){ctx.setLineDash([4,5]);ctx.strokeStyle='#5D7FA3';ctx.lineWidth=1;ctx.beginPath();ctx.arc(sun.x,sun.y,RE,-Math.PI/2-0.2,0.1);ctx.stroke();ctx.setLineDash([]);
+        dot(ctx,sun.x,sun.y,26,'#F4D03F');ctx.fillStyle='#F4D03F';ctx.font='12px Arial';ctx.textAlign='left';ctx.fillText('Soleil',sun.x+30,sun.y-4);}
+      else{const e=EARTH(t),u=Math.hypot(e.x,e.y),c=S(e.x,e.y);arrow(ctx,c.x-28*e.x/u,c.y+28*e.y/u,c.x-120*e.x/u,c.y+120*e.y/u,'#F4D03F',2);
+        ctx.fillStyle='#F4D03F';ctx.font='12px Arial';ctx.textAlign='center';ctx.fillText('vers le Soleil',c.x-135*e.x/u,c.y+140*e.y/u);}
+      const e=S(EARTH(t).x,EARTH(t).y);dot(ctx,e.x,e.y,ri===0?7:16,'#2E86C1');
+      ctx.fillStyle='#AED6F1';ctx.font='12px Arial';ctx.textAlign='left';ctx.fillText('Terre',e.x+(ri===0?10:20),e.y+16);
+      const p=SCR0.lune.P(t),m=S(p.x,p.y);dot(ctx,m.x,m.y,ri===0?3.5:7,'#D5D8DC');
+      ctx.fillStyle='#D5D8DC';ctx.fillText('Lune',m.x+8,m.y-6);
+      ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText('jour '+Math.round(t),630,320);
+    }}
+};
+let sc0='tgv',ri0=0,t0=0,raf0=null;
+function buildRef0(){
+  const z=document.getElementById('scen0');z.innerHTML='';
+  for(const k in SCR0){const b=document.createElement('button');b.className='scen-btn'+(k===sc0?' active':'');b.textContent=SCR0[k].nom;b.onclick=()=>{sc0=k;ri0=0;buildRef0();resetRefEx();};z.appendChild(b);}
+  const r=document.getElementById('ref0');r.innerHTML='';
+  SCR0[sc0].refs.forEach((rf,i)=>{const b=document.createElement('button');b.className='scen-btn'+(i===ri0?' active':'');b.textContent=rf.nom;b.onclick=()=>{ri0=i;buildRef0();drawRefEx();};r.appendChild(b);});
+  const s=SCR0[sc0],rf=s.refs[ri0];
+  document.getElementById('r0-sys').textContent=s.sys;document.getElementById('r0-ref').textContent=rf.nom.toLowerCase();document.getElementById('r0-obj').textContent=rf.obj;
+  document.getElementById('r0-note').innerHTML=s.note;}
+function resetRefEx(){cancelAnimationFrame(raf0);t0=0;drawRefEx();}
+function animRef(){cancelAnimationFrame(raf0);t0=0;const s=SCR0[sc0];let last=null;
+  const step=ts=>{if(last===null)last=ts;t0+=(ts-last)/1000*s.dur/5;last=ts;if(t0>=s.dur){t0=s.dur;drawRefEx();return;}drawRefEx();raf0=requestAnimationFrame(step);};
+  raf0=requestAnimationFrame(step);}
+function drawRefEx(){
+  const c=document.getElementById('c0'),ctx=c.getContext('2d'),s=SCR0[sc0],rf=s.refs[ri0];
+  ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#EAF4FB';ctx.fillRect(0,0,c.width,c.height);
+  const O=rf.O(t0),S=(x,y)=>({x:rf.ax+(x-O.x)*rf.scale,y:rf.ay-(y-O.y)*rf.scale});
+  s.draw(ctx,t0,S,ri0);
+  if(document.getElementById('chk0-trail').checked){
+    for(let k=0;k*s.dt<=t0+1e-9;k++){const tk=k*s.dt,p=s.P(tk),o=rf.O(tk);
+      dot(ctx,rf.ax+(p.x-o.x)*rf.scale,rf.ay-(p.y-o.y)*rf.scale,2.8,'#E74C3C');}}
+  ctx.fillStyle=sc0==='lune'?'#fff':'#1F4E79';ctx.font='bold 13px Arial';ctx.textAlign='left';
+  ctx.fillText('Référentiel '+rf.nom.toLowerCase()+' : '+rf.obj+' est fixe',10,20);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 2 - TRAJECTOIRE ET POINT MATÉRIEL
+// ═══════════════════════════════════════════════════════════════
+const PX1=32;
+const SCEN1={
+  unif:{nom:'Voiture à vitesse constante',sys:'voiture',dt:'0,50 s',n:8,obj:'car',f:t=>({x:1+2.3*t,y:3})},
+  dem:{nom:'Voiture qui démarre',sys:'voiture',dt:'0,50 s',n:8,obj:'car',f:t=>({x:1+0.32*t*t,y:3})},
+  frein:{nom:'Voiture qui freine',sys:'voiture',dt:'0,50 s',n:8,obj:'car',f:t=>({x:1+4.4*t-0.31*t*t,y:3})},
+  manege:{nom:'Nacelle de manège',sys:'nacelle',dt:'1,0 s',n:12,obj:'nac',f:t=>{const a=2*Math.PI*t/12;return {x:10+4*Math.cos(a),y:5.4+4*Math.sin(a)};}},
+  massue:{nom:'Massue de jongleur',sys:'massue',dt:'0,10 s',n:11,obj:'mas',f:t=>({x:1.5+1.5*t,y:1.3+3.2*t-0.32*t*t})}
+};
+let scen1='unif',shown1=0,timer1=null;
+function buildScen1(){const z=document.getElementById('scen1');z.innerHTML='';
+  for(const k in SCEN1){const b=document.createElement('button');b.className='scen-btn'+(k===scen1?' active':'');b.textContent=SCEN1[k].nom;
+    b.onclick=()=>{scen1=k;shown1=0;clearInterval(timer1);buildScen1();drawTraj();};z.appendChild(b);}
+  const s=SCEN1[scen1];document.getElementById('r1-sys').textContent=s.sys;document.getElementById('r1-n').textContent=s.n;document.getElementById('r1-dt').textContent=s.dt;}
+function animTraj(){clearInterval(timer1);shown1=0;drawTraj();timer1=setInterval(()=>{shown1++;drawTraj();if(shown1>=SCEN1[scen1].n-1)clearInterval(timer1);},380);}
+function drawCar(ctx,x,y,alpha){ctx.globalAlpha=alpha;ctx.fillStyle='#C0392B';ctx.fillRect(x-28,y-14,56,16);ctx.fillRect(x-14,y-26,30,13);
+  dot(ctx,x-17,y+3,6,'#222');dot(ctx,x+17,y+3,6,'#222');ctx.globalAlpha=1;}
+function drawMassue(ctx,x,y,ang,alpha){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(ang);
+  ctx.fillStyle='#8E44AD';ctx.beginPath();ctx.ellipse(10,0,16,8,0,0,2*Math.PI);ctx.fill();
+  ctx.fillRect(-26,-2.5,24,5);dot(ctx,-27,0,4,'#8E44AD');ctx.restore();ctx.globalAlpha=1;}
+function drawTraj(){
+  const c=document.getElementById('c1'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+  const s=SCEN1[scen1],X=x=>x*PX1,Y=y=>c.height-y*PX1;
+  ctx.fillStyle='#F8FBFF';ctx.fillRect(0,0,c.width,c.height);
+  const obj=document.getElementById('chk1-obj').checked,pt=document.getElementById('chk1-pt').checked,line=document.getElementById('chk1-line').checked;
+  const P=[];for(let k=0;k<s.n;k++)P.push(s.f(k));
+  const nmax=Math.min(shown1,s.n-1);
+  if(s.obj==='car'){ctx.strokeStyle='#999';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,Y(3)+10);ctx.lineTo(c.width,Y(3)+10);ctx.stroke();}
+  if(s.obj==='nac'){ctx.strokeStyle='#bbb';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(10),Y(5.4));ctx.lineTo(X(10),c.height);ctx.stroke();dot(ctx,X(10),Y(5.4),6,'#777');}
+  if(line&&nmax>0){ctx.strokeStyle='#2E75B6';ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.beginPath();
+    for(let k=0;k<=200;k++){const t=k/200*nmax;const p=s.f(t);k?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y));}ctx.stroke();ctx.setLineDash([]);}
+  for(let k=0;k<=nmax;k++){const p=P[k],a=k===nmax?1:0.28;
+    if(obj){if(s.obj==='car')drawCar(ctx,X(p.x),Y(p.y)-6,a);
+      else if(s.obj==='mas')drawMassue(ctx,X(p.x),Y(p.y),0.95*k,a);
+      else{ctx.globalAlpha=a;ctx.strokeStyle='#999';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(10),Y(5.4));ctx.lineTo(X(p.x),Y(p.y));ctx.stroke();
+        ctx.fillStyle='#E67E22';ctx.fillRect(X(p.x)-12,Y(p.y)-4,24,20);ctx.globalAlpha=1;}}
+    if(pt){dot(ctx,X(p.x),Y(p.y),4,'#1A1A1A');ctx.fillStyle='#1F4E79';ctx.font='12px Arial';ctx.textAlign='center';
+      ctx.fillText('M'+sub(k),X(p.x),Y(p.y)+(s.obj==='car'?24:-10));}
+  }
+  ctx.fillStyle='#1F4E79';ctx.font='bold 13px Arial';ctx.textAlign='left';ctx.fillText(s.nom+' - Δt = '+s.dt,10,20);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 3 - TYPES DE MOUVEMENTS
+// ═══════════════════════════════════════════════════════════════
+const SHAPE={rect:s=>({x:1.5+16.5*s,y:5.3}),
+  circ:s=>{const a=-Math.PI/2+s*5*Math.PI/3;return {x:10+4.2*Math.cos(a),y:5.3+4.2*Math.sin(a)};},
+  curv:s=>({x:1.5+16.5*s,y:5.3+3*Math.sin(2*Math.PI*s)})};
+const SHAPE_LIB={rect:'Rectiligne',circ:'Circulaire',curv:'Curviligne'},LAW_LIB={unif:'Uniforme',acc:'Accéléré',dec:'Décéléré'};
+const LAW={unif:u=>u,acc:u=>u*u,dec:u=>1-(1-u)*(1-u)};
+const ARC={};
+for(const k in SHAPE){const N=600,T=[0];let p=SHAPE[k](0);for(let i=1;i<=N;i++){const q=SHAPE[k](i/N);T.push(T[i-1]+Math.hypot(q.x-p.x,q.y-p.y));p=q;}ARC[k]=T;}
+function atLen(k,f){const T=ARC[k],L=T[T.length-1]*f;let i=1;while(i<T.length-1&&T[i]<L)i++;const a=(L-T[i-1])/((T[i]-T[i-1])||1);return SHAPE[k]((i-1+a)/(T.length-1));}
+const NT=11;let tyShape='rect',tyLaw='unif',tyMode='explore',tyShown=0,tyTimer=null,myst=null,score=[0,0],mystN=0,mystDone=false;
+function buildTypes(){
+  const a=document.getElementById('ty-shape');a.innerHTML='';
+  for(const k in SHAPE_LIB){const b=document.createElement('button');b.className='scen-btn'+(tyMode==='explore'&&k===tyShape?' active':'');b.textContent=SHAPE_LIB[k];b.onclick=()=>{tyShape=k;tyMode='explore';tyShown=0;clearInterval(tyTimer);buildTypes();drawTypes();};a.appendChild(b);}
+  const l=document.getElementById('ty-law');l.innerHTML='';
+  for(const k in LAW_LIB){const b=document.createElement('button');b.className='scen-btn'+(tyMode==='explore'&&k===tyLaw?' active':'');b.textContent=LAW_LIB[k];b.onclick=()=>{tyLaw=k;tyMode='explore';tyShown=0;clearInterval(tyTimer);buildTypes();drawTypes();};l.appendChild(b);}}
+function animTypes(mode){tyMode=mode;buildTypes();clearInterval(tyTimer);tyShown=0;drawTypes();tyTimer=setInterval(()=>{tyShown++;drawTypes();if(tyShown>=NT-1)clearInterval(tyTimer);},350);}
+function mystere(){const sh=Object.keys(SHAPE),lw=Object.keys(LAW);let s,l;
+  do{s=sh[Math.floor(Math.random()*3)];l=lw[Math.floor(Math.random()*3)];}while(myst&&s===myst.s&&l===myst.l);
+  myst={s,l};mystN++;mystDone=false;tyShape=s;tyLaw=l;document.getElementById('selT-traj').value='';document.getElementById('selT-vit').value='';
+  document.getElementById('fbT').innerHTML='';animTypes('mystere');}
+function verifierT(){const fb=document.getElementById('fbT');
+  if(!myst){fb.innerHTML='<span class="ko">Clique d\u2019abord sur «&nbsp;Nouveau mouvement mystère&nbsp;».</span>';return;}
+  const a=document.getElementById('selT-traj').value,b=document.getElementById('selT-vit').value;
+  if(!a||!b){fb.innerHTML='<span class="ko">Choisis une réponse dans les deux menus.</span>';return;}
+  const ok1=a===myst.s,ok2=b===myst.l;
+  if(!mystDone){score[1]++;if(ok1&&ok2)score[0]++;mystDone=true;}
+  fb.innerHTML='<div>Trajectoire : '+(ok1?'<span class="ok">✅ juste</span>':'<span class="ko">❌ à revoir</span>')+'</div>'+
+    '<div>Vitesse : '+(ok2?'<span class="ok">✅ juste</span>':'<span class="ko">❌ à revoir</span>')+'</div>'+
+    '<div style="margin-top:4px;"><strong>Score : '+score[0]+' / '+score[1]+'</strong> (seule la première réponse compte)</div>';}
+function drawTypes(){
+  const c=document.getElementById('c2t'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle='#F8FBFF';ctx.fillRect(0,0,c.width,c.height);
+  const X=x=>x*32,Y=y=>c.height-y*32,P=[];for(let k=0;k<NT;k++)P.push(atLen(tyShape,LAW[tyLaw](k/(NT-1))));
+  const n=Math.min(tyShown,NT-1);
+  if(document.getElementById('chkT-line').checked&&n>0){const f=LAW[tyLaw](n/(NT-1));ctx.strokeStyle='#2E75B6';ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.beginPath();
+    for(let i=0;i<=200;i++){const p=atLen(tyShape,f*i/200);i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y));}ctx.stroke();ctx.setLineDash([]);}
+  for(let k=0;k<=n;k++){const p=P[k];dot(ctx,X(p.x),Y(p.y),4,'#1A1A1A');ctx.fillStyle='#1F4E79';ctx.font='12px Arial';ctx.textAlign='center';ctx.fillText('M'+sub(k),X(p.x),Y(p.y)-10);}
+  const p=P[n];dot(ctx,X(p.x),Y(p.y),9,'rgba(230,126,34,0.85)');
+  ctx.fillStyle='#1F4E79';ctx.font='bold 13px Arial';ctx.textAlign='left';
+  let titre=tyMode==='mystere'?'Mouvement mystère n°'+mystN:'Mouvement '+SHAPE_LIB[tyShape].toLowerCase()+' '+LAW_LIB[tyLaw].toLowerCase();
+  ctx.fillText(titre+' - points enregistrés à intervalles de temps réguliers',10,20);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 4 - VECTEUR VITESSE
+// ═══════════════════════════════════════════════════════════════
+const PX2=32; // 1 cm sur le schéma = 32 px
+const SCEN2={
+  bouchon:{n:16,dt:0.05,ech:0.02,echV:0.2,unitDist:'cm',
+    txt:'Bouchon dans la glycérine (TP10), lâché sans vitesse.<br>\\(\\Delta t = 0{,}05\\ \\text{s}\\)<br>Échelle des longueurs : \\(1\\ \\text{cm} \\leftrightarrow 2\\ \\text{cm}\\) réels<br>Échelle des vitesses : \\(1\\ \\text{cm} \\leftrightarrow 0{,}2\\ \\text{m}\\cdot\\text{s}^{-1}\\)',
+    pos:k=>{const t=k*0.05,vl=0.40,tau=0.25;const yr=vl*(t-tau*(1-Math.exp(-t/tau)));return {x:6,y:12.2-yr/0.02};}}
+};
+let scen2='bouchon',iPt=3;
+function setScen2(s){scen2=s;
+  const sl=document.getElementById('slider-i');sl.max=SCEN2[s].n-2;if(iPt>SCEN2[s].n-2)iPt=SCEN2[s].n-2;sl.value=iPt;
+  const box=document.getElementById('s2-data');box.innerHTML='<strong>Données</strong>'+SCEN2[s].txt;if(window.renderMathInElement)renderMathInElement(box,KOPT);
+  onSliderI(iPt);}
+function onSliderI(v){iPt=parseInt(v);document.getElementById('i-val').textContent='M'+sub(iPt);drawVit();}
+function mesure(){const s=SCEN2[scen2],A=s.pos(iPt-1),B=s.pos(iPt+1);
+  const dcm=Math.round(Math.hypot(B.x-A.x,B.y-A.y)*10)/10; // mesure à la règle : 0,1 cm près
+  const dreel=dcm*s.ech,v=dreel/(2*s.dt),L=v/s.echV;return {A,B,dcm,dreel,v,L};}
+function drawVit(){
+  const c=document.getElementById('c2'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+  const s=SCEN2[scen2],X=x=>x*PX2,Y=y=>c.height-y*PX2;
+  ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#E3E8EF';ctx.lineWidth=1;
+  for(let x=0;x<=c.width;x+=PX2){ctx.beginPath();ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,c.height);ctx.stroke();}
+  for(let y=c.height;y>=0;y-=PX2){ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(c.width,y+.5);ctx.stroke();}
+  ctx.fillStyle='#888';ctx.font='10px Arial';ctx.textAlign='left';ctx.fillText('1 carreau = 1 cm',6,c.height-6);
+  for(let k=0;k<s.n;k++){const p=s.pos(k);cross(ctx,X(p.x),Y(p.y),k===iPt?'#C00000':'#1A1A1A');
+    ctx.fillStyle=k===iPt?'#C00000':'#1F4E79';ctx.font=(k===iPt?'bold ':'')+'12px Arial';
+    ctx.textAlign=scen2==='bouchon'?'right':'center';
+    if(scen2==='bouchon'){const r=k===1;ctx.textAlign=r?'left':'right';ctx.fillText('M'+sub(k),X(p.x)+(r?10:-10),Y(p.y)+4);}else ctx.fillText('M'+sub(k),X(p.x),Y(p.y)+20);}
+  const m=mesure(),P=s.pos(iPt);
+  if(document.getElementById('chk2-dep').checked){arrow(ctx,X(m.A.x),Y(m.A.y),X(m.B.x),Y(m.B.y),'#1E6B2E',2);}
+  if(document.getElementById('chk2-vit').checked){const ux=(m.B.x-m.A.x),uy=(m.B.y-m.A.y),n=Math.hypot(ux,uy);
+    const ox=scen2==='bouchon'?0.6:0;const ex=P.x+ox+ux/n*m.L,ey=P.y+uy/n*m.L;
+    if(ox){ctx.setLineDash([3,3]);ctx.strokeStyle='#C00000';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(P.x),Y(P.y));ctx.lineTo(X(P.x+ox),Y(P.y));ctx.stroke();ctx.setLineDash([]);}
+    arrow(ctx,X(P.x+ox),Y(P.y),X(ex),Y(ey),'#C00000',3);vecLabel(ctx,X(ex)+8,Y(ey)+4,'v',sub(iPt),'#C00000');}
+  if(document.getElementById('chk2-all').checked){for(let j=1;j<s.n-1;j++){const A=s.pos(j-1),B=s.pos(j+1),Q=s.pos(j);
+      const d=Math.round(Math.hypot(B.x-A.x,B.y-A.y)*10)/10,L=d*s.ech/(2*s.dt)/s.echV,ux=(B.x-A.x),uy=(B.y-A.y),nn=Math.hypot(ux,uy),ox=1.4+0.4*j;
+      ctx.setLineDash([2,3]);ctx.strokeStyle='#E8A0A0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(Q.x),Y(Q.y));ctx.lineTo(X(Q.x+ox),Y(Q.y));ctx.stroke();ctx.setLineDash([]);
+      arrow(ctx,X(Q.x+ox),Y(Q.y),X(Q.x+ox+ux/nn*L),Y(Q.y+uy/nn*L),'#C0392B',2);}}
+  const box=document.getElementById('r2-box');
+  if(document.getElementById('chk2-calc').checked){
+    box.innerHTML='<strong>Calculs (Réflexe 3)</strong>'+
+    '<div class="result-row"><span class="result-label">\\(M_{'+(iPt-1)+'}M_{'+(iPt+1)+'}\\) sur le schéma</span><span class="result-val">'+fr(m.dcm,1)+' cm</span></div>'+
+    '<div class="result-row"><span class="result-label">Distance réelle</span><span class="result-val">\\('+fm(m.dcm,1)+'\\times '+fm(s.ech,2)+' = '+fm(m.dreel,3)+'\\ \\text{m}\\)</span></div>'+
+    '<div class="result-row"><span class="result-label">Durée \\(2\\cdot\\Delta t\\)</span><span class="result-val">\\('+fm(2*s.dt,2)+'\\ \\text{s}\\)</span></div>'+
+    '<div class="result-row"><span class="result-label">\\(v_{'+iPt+'}\\)</span><span class="result-val accent">\\(\\dfrac{'+fm(m.dreel,3)+'}{'+fm(2*s.dt,2)+'} = '+fm(m.v,2)+'\\ \\text{m}\\cdot\\text{s}^{-1}\\)</span></div>'+
+    '<div class="result-row"><span class="result-label">Longueur de la flèche</span><span class="result-val">\\('+fm(m.L,1)+'\\ \\text{cm}\\)</span></div>';
+    if(window.renderMathInElement)renderMathInElement(box,KOPT);
+  } else box.innerHTML='<strong>Calculs</strong><span style="color:#666;">Fais d\u2019abord le calcul toi-même, puis coche «&nbsp;Afficher les calculs&nbsp;».</span>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ONGLET 5 - VARIATION DU VECTEUR VITESSE
+// ═══════════════════════════════════════════════════════════════
+const PX3=32;
+const SCEN3={
+  a:{nom:'a',lab:'Situation a',n:7,k:0.8,car:true,f:t=>({x:1+3.2*t-0.25*t*t,y:4}),rep:{dir:'cst',val:'dim',nat:'rd'}},
+  b:{nom:'b',lab:'Situation b',n:8,k:0.7,car:true,f:t=>({x:1+0.3*t+0.25*t*t,y:4}),rep:{dir:'cst',val:'aug',nat:'ra'}},
+  c:{nom:'c',lab:'Situation c',n:8,k:0.9,car:true,f:t=>({x:1+2.2*t,y:4}),rep:{dir:'cst',val:'cst',nat:'ru'}},
+  man:{nom:'Manège',lab:'Nacelle de manège',n:12,k:1.0,f:t=>{const a=2*Math.PI*t/12;return {x:10+3.5*Math.cos(a),y:4.7+3.5*Math.sin(a)};},rep:{dir:'var',val:'cst',nat:'cu'}},
+  bou:{nom:'Bouchon dans la glycérine',lab:'Bouchon dans la glycérine',n:12,k:1.6,vert:true,f:t=>({x:3,y:9.2-1.0*(t-3.5*(1-Math.exp(-t/3.5)))}),rep:{dir:'cst',val:'augcst',nat:'rau'}},
+  bal:{nom:'Ballon lancé',lab:'Ballon lancé',n:11,k:0.8,f:t=>({x:1.5+1.4*t,y:1+3.0*t-0.3*t*t}),rep:{dir:'var',val:'dimaug',nat:'cv'}}
+};
+let scen3='a';
+function buildScen3(){const z=document.getElementById('scen3');z.innerHTML='';
+  for(const k in SCEN3){const b=document.createElement('button');b.className='scen-btn'+(k===scen3?' active':'');b.textContent=SCEN3[k].nom;
+    b.onclick=()=>{scen3=k;['sel-dir','sel-val','sel-nat'].forEach(id=>document.getElementById(id).value='');document.getElementById('fb3').innerHTML='';buildScen3();drawVar();};z.appendChild(b);}}
+function vitesses(s){const P=[];for(let k=0;k<s.n;k++)P.push(s.f(k));const V=[];
+  for(let k=1;k<s.n-1;k++)V.push({k,p:P[k],vx:(P[k+1].x-P[k-1].x)/2,vy:(P[k+1].y-P[k-1].y)/2});return {P,V};}
+function drawVar(){
+  const c=document.getElementById('c3'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+  const s=SCEN3[scen3],X=x=>x*PX3,Y=y=>c.height-y*PX3;ctx.fillStyle='#F8FBFF';ctx.fillRect(0,0,c.width,c.height);
+  const {P,V}=vitesses(s);
+  if(s.car){ctx.strokeStyle='#bbb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,Y(4)+8);ctx.lineTo(c.width,Y(4)+8);ctx.stroke();
+    const last=P[P.length-1];drawCar(ctx,X(last.x)+40,Y(4)-6,0.9);}
+  P.forEach((p,k)=>{dot(ctx,X(p.x),Y(p.y),3.5,'#1A1A1A');ctx.fillStyle='#1F4E79';ctx.font='11px Arial';ctx.textAlign='center';
+    s.vert?(ctx.textAlign=k===1?'left':'right',ctx.fillText('M'+sub(k),X(p.x)+(k===1?8:-8),Y(p.y)+4)):ctx.fillText('M'+sub(k),X(p.x),Y(p.y)+(s.car?22:16));});
+  V.forEach((v,j)=>{let ox=0;if(s.vert){ox=0.9+0.45*j;ctx.setLineDash([2,3]);ctx.strokeStyle='#E8A0A0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(v.p.x),Y(v.p.y));ctx.lineTo(X(v.p.x+ox),Y(v.p.y));ctx.stroke();ctx.setLineDash([]);}
+    const x0=v.p.x+ox,y0=v.p.y,dy=s.car?0.35:0;
+    arrow(ctx,X(x0),Y(y0+dy),X(x0+v.vx*s.k),Y(y0+dy+v.vy*s.k),'#C00000',2.4);});
+  ctx.fillStyle='#1F4E79';ctx.font='bold 13px Arial';ctx.textAlign='left';ctx.fillText(s.lab+' - référentiel terrestre - vecteurs vitesse en rouge',10,20);
+  // graphique v(t)
+  const g=document.getElementById('c3g'),gx=g.getContext('2d');gx.clearRect(0,0,g.width,g.height);
+  g.style.display=document.getElementById('chk3-g').checked?'block':'none';
+  const L=50,R=g.width-20,T=20,B=g.height-30;gx.strokeStyle='#333';gx.lineWidth=1.5;
+  arrow(gx,L,B,R,B,'#333',1.5);arrow(gx,L,B,L,T-8,'#333',1.5);
+  gx.fillStyle='#333';gx.font='12px Arial';gx.textAlign='right';gx.fillText('t',R,B+18);
+  gx.textAlign='left';gx.fillText('valeur de la vitesse v (unité arbitraire)',L+8,T);
+  const vmax=Math.max(...V.map(v=>Math.hypot(v.vx,v.vy)))*1.15;
+  V.forEach(v=>{const val=Math.hypot(v.vx,v.vy),x=L+(v.k/(s.n-1))*(R-L-20),y=B-val/vmax*(B-T-10);dot(gx,x,y,4,'#C00000');
+    gx.fillStyle='#555';gx.font='10px Arial';gx.textAlign='center';gx.fillText('t'+sub(v.k),x,B+14);});
+}
+const LIB={dir:{cst:'constante',var:'variable'},val:{aug:'augmente',dim:'diminue',cst:'constante',augcst:'augmente puis devient constante',dimaug:'diminue puis augmente'},
+  nat:{ru:'rectiligne uniforme',ra:'rectiligne accéléré',rd:'rectiligne décéléré',rau:'rectiligne accéléré puis uniforme',cu:'circulaire uniforme',cv:'curviligne'}};
+function verifier(){const r=SCEN3[scen3].rep,fb=document.getElementById('fb3');let h='';
+  [['dir','Direction','sel-dir'],['val','Valeur','sel-val'],['nat','Nature','sel-nat']].forEach(([k,l,id])=>{const v=document.getElementById(id).value;
+    if(!v)h+='<div>'+l+' : <span class="ko">choisis une réponse</span></div>';
+    else if(v===r[k])h+='<div>'+l+' : <span class="ok">✅ juste</span></div>';
+    else h+='<div>'+l+' : <span class="ko">❌ à revoir</span></div>';});
+  fb.innerHTML=h;}
+
+// ═══════════════════════════════════════════════════════════════
+//  NAVIGATION / SAUVEGARDE
+// ═══════════════════════════════════════════════════════════════
+const KOPT={delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false};
+const DRAW_FNS=[()=>drawRefEx(),()=>drawTraj(),()=>drawTypes(),()=>drawVit(),()=>drawVar(),null];
+function showTab(idx){
+  document.querySelectorAll('.tab-content').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  if(DRAW_FNS[idx])DRAW_FNS[idx]();
+  window.scrollTo({top:document.querySelector('.tabs-wrapper').offsetTop-10,behavior:'smooth'});
+}
+let toolboxOpen=true;
+function toggleToolbox(){toolboxOpen=!toolboxOpen;document.getElementById('toolbox-body').classList.toggle('collapsed',!toolboxOpen);document.getElementById('toolbox-arrow').textContent=toolboxOpen?'▼':'▶';}
+const SAVE_KEY='ad_ph4_decrire_mouvement';
+function sauvegarder(){
+  const data={};
+  document.querySelectorAll('textarea').forEach((el,i)=>data['ta_'+i]=el.value);
+  document.querySelectorAll('.eleve-header input').forEach((el,i)=>data['ev_'+i]=el.value);
+  document.querySelectorAll('#tab-5 input[type=text]').forEach((el,i)=>data['bi_'+i]=el.value);
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));}catch(e){alert('Sauvegarde impossible dans ce navigateur.');return;}
+  const s=document.getElementById('save-status');
+  s.textContent='✅ Sauvegardé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  setTimeout(()=>s.textContent='',4000);
+}
+function charger(){
+  let raw=null;try{raw=localStorage.getItem(SAVE_KEY);}catch(e){}
+  if(!raw){alert('Aucune sauvegarde trouvée.');return;}
+  const data=JSON.parse(raw);
+  document.querySelectorAll('textarea').forEach((el,i)=>{if(data['ta_'+i]!==undefined)el.value=data['ta_'+i];});
+  document.querySelectorAll('.eleve-header input').forEach((el,i)=>{if(data['ev_'+i]!==undefined)el.value=data['ev_'+i];});
+  document.querySelectorAll('#tab-5 input[type=text]').forEach((el,i)=>{if(data['bi_'+i]!==undefined)el.value=data['bi_'+i];});
+  const s=document.getElementById('save-status');s.textContent='📂 Réponses chargées.';setTimeout(()=>s.textContent='',4000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+window.onload=()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,KOPT);
+  buildRef0();buildScen1();buildTypes();buildScen3();setScen2('bouchon');
+  drawRefEx();drawTraj();drawTypes();drawVar();
+};
+</script>
+</body>
+</html>
